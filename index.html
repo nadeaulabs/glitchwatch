@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlitchWatch — Francis & Lina</title>
+<style>
+  :root { --bg:#0f1117; --card:#1a1d27; --txt:#e8eaf0; --dim:#9aa0b0; --hot:#ff5a5a; --ok:#4caf7d; --acc:#c9a227; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--txt); font-family:-apple-system,Segoe UI,Roboto,sans-serif; padding:16px; max-width:720px; margin:0 auto; }
+  h1 { font-size:1.4rem; margin-bottom:4px; }
+  .sub { color:var(--dim); font-size:.85rem; margin-bottom:18px; }
+  .status { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+  .stat { background:var(--card); border-radius:10px; padding:10px 14px; flex:1; min-width:120px; }
+  .stat .n { font-size:1.5rem; font-weight:700; }
+  .stat .l { color:var(--dim); font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; }
+  .alert { background:var(--card); border-left:4px solid var(--hot); border-radius:8px; padding:12px 14px; margin-bottom:10px; }
+  .alert .price { color:var(--hot); font-weight:700; font-size:1.1rem; }
+  .alert .meta { color:var(--dim); font-size:.8rem; margin-top:4px; }
+  .alert a { color:var(--acc); text-decoration:none; word-break:break-all; }
+  .deal { background:var(--card); border-left:4px solid var(--ok); border-radius:8px; padding:10px 14px; margin-bottom:8px; }
+  .deal .meta { color:var(--dim); font-size:.75rem; margin-top:2px; }
+  .deal a { color:var(--acc); text-decoration:none; }
+  h2 { font-size:.95rem; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; margin:18px 0 10px; }
+  .empty { color:var(--dim); font-style:italic; padding:8px 0; }
+  footer { color:var(--dim); font-size:.7rem; margin-top:24px; text-align:center; }
+</style>
+</head>
+<body>
+<h1>🚨 GlitchWatch</h1>
+<div class="sub">Amazon .com + .ca — surveillé toutes les 5 min par Mei 🌸</div>
+
+<div class="status">
+  <div class="stat"><div class="n" id="n-glitches">–</div><div class="l">Glitchs alertés</div></div>
+  <div class="stat"><div class="n" id="n-deals">–</div><div class="l">Rabais triés</div></div>
+  <div class="stat"><div class="n" id="n-last">–</div><div class="l">Dernier check</div></div>
+</div>
+
+<h2>Glitchs actifs</h2>
+<div id="glitches"></div>
+
+<h2>Derniers rabais triés (non-glitch)</h2>
+<div id="deals"></div>
+
+<footer>glitchwatch — alimenté par Slickdeals frontpage · mis à jour automatiquement</footer>
+
+<script>
+function ago(iso){ if(!iso) return '–';
+  const d=(Date.now()-new Date(iso))/60000;
+  if(d<1) return "à l'instant"; if(d<60) return Math.round(d)+' min';
+  if(d<1440) return Math.round(d/60)+' h'; return Math.round(d/1440)+' j'; }
+function esc(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+  document.getElementById('n-glitches').textContent=d.glitches.length;
+  document.getElementById('n-deals').textContent=d.deals.length;
+  document.getElementById('n-last').textContent=ago(d.last_run);
+  const g=document.getElementById('glitches');
+  g.innerHTML = d.glitches.length ? d.glitches.map(x=>
+    `<div class="alert"><div class="price">${esc(x.price_label)}</div><div>${esc(x.title)}</div>
+     <div class="meta">${esc(x.context||'')} · ${ago(x.ts)}</div>
+     <a href="${esc(x.link)}">voir le deal →</a></div>`).join('')
+    : '<div class="empty">Aucun glitch actif — le chien de garde dort 🐕</div>';
+  const dl=document.getElementById('deals');
+  dl.innerHTML = d.deals.length ? d.deals.map(x=>
+    `<div class="deal"><div>${esc(x.title)}</div>
+     <div class="meta">${esc(x.why||'rabais normal')} · ${ago(x.ts)}</div>
+     <a href="${esc(x.link)}">voir →</a></div>`).join('')
+    : '<div class="empty">RIEN ENCORE — le système attend son premier vrai hit</div>';
+}).catch(()=>{ document.getElementById('glitches').innerHTML='<div class="empty">data.json pas encore généré — premier cycle en cours</div>'; });
+</script>
+</body>
+</html>
